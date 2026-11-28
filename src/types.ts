@@ -4,6 +4,9 @@
  *   GET  {apiUrl}/samples  -> DemoSample[]
  *   GET  {apiUrl}/explore  -> ExploreData
  *   POST {apiUrl}/predict  -> Prediction   (body: Record<field name, value>)
+ *
+ * Image services (task "image") take one input, `image`: a JPEG/PNG data URL, which ImageDemo
+ * center-crops and resizes to `schema.image.size` in the browser before sending.
  */
 
 export type Format = "percent" | "number" | "integer" | "currency";
@@ -40,12 +43,64 @@ export interface DemoSchema {
   contract: string;
   title: string;
   description: string;
-  task: "classification" | "regression";
+  task: "classification" | "regression" | "image" | "chat";
   target: string;
   groups: { id: string; label: string }[];
   fields: DemoField[];
   model_version: string;
   threshold?: number | null;
+  /** Present when task is "image". */
+  image?: ImageInputSpec | null;
+  /** Present when task is "chat". */
+  chat?: ChatSpec | null;
+}
+
+export interface ChatSpec {
+  /** Shown above the conversation, always visible. */
+  disclaimer: string;
+  max_question_chars: number;
+  max_history_messages: number;
+  placeholder?: string;
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/** POST {apiUrl}/chat body. */
+export interface ChatRequest {
+  question: string;
+  history: ChatTurn[];
+}
+
+export interface ChatSource {
+  /** Citation number used in the answer text, e.g. [1]. */
+  n: number;
+  title: string;
+  url: string;
+  snippet: string;
+  score: number;
+}
+
+export interface ChatReply {
+  /** "answer": grounded LLM answer. "sources_only": passages without an answer. "safety": fixed message. */
+  mode: "answer" | "sources_only" | "safety";
+  answer: string | null;
+  notice?: string | null;
+  sources: ChatSource[];
+  model_version: string;
+}
+
+export interface ImageInputSpec {
+  /** Side, in pixels, of the square the browser resizes uploads to. */
+  size: number;
+  /** Largest accepted upload before resizing. */
+  max_upload_bytes: number;
+  /** Accepted MIME types, e.g. ["image/jpeg", "image/png"]. */
+  accept: string[];
+  /** Short advice shown next to the upload button, e.g. what kind of photo works best. */
+  hint?: string;
 }
 
 export type InputValue = string | number | null;
@@ -65,11 +120,18 @@ export interface ExplanationStep {
 }
 
 export interface Explanation {
-  /** "path": ordered rules (decision tree). "contributions": signed per-feature effects. */
-  kind: "path" | "contributions";
+  /**
+   * "path": ordered rules (decision tree). "contributions": signed per-feature effects.
+   * "heatmap": signed evidence per image region (rows of `grid`, top to bottom), drawn over the
+   * image; positive values push toward the positive class.
+   */
+  kind: "path" | "contributions" | "heatmap";
   title: string;
   value_label: string;
   steps: ExplanationStep[];
+  grid?: number[][];
+  /** Legend for heatmap colours: what positive and negative regions mean. */
+  legend?: { positive: string; negative: string };
 }
 
 export interface Prediction {
@@ -79,6 +141,8 @@ export interface Prediction {
   score_label: string;
   threshold?: number | null;
   positive?: boolean | null;
+  /** Name of the positive outcome for the threshold note (default "yes"). */
+  positive_label?: string | null;
   outcome: string;
   unit?: string | null;
   explanation?: Explanation | null;
@@ -152,4 +216,6 @@ export interface DemoClient {
   samples(): Promise<DemoSample[]>;
   explore(): Promise<ExploreData>;
   predict(inputs: Inputs): Promise<Prediction>;
+  /** Chat services only: POST /chat. */
+  chat?(req: ChatRequest): Promise<ChatReply>;
 }

@@ -1,4 +1,13 @@
-import type { DemoClient, DemoSample, DemoSchema, ExploreData, Inputs, Prediction } from "./types";
+import type {
+  ChatReply,
+  ChatRequest,
+  DemoClient,
+  DemoSample,
+  DemoSchema,
+  ExploreData,
+  Inputs,
+  Prediction,
+} from "./types";
 
 export type DemoErrorKind = "rate_limited" | "invalid_input" | "timeout" | "network" | "server";
 
@@ -102,6 +111,12 @@ export function createHttpClient(apiUrl: string, options: HttpClientOptions = {}
         headers: { "content-type": "application/json" },
         body: JSON.stringify(inputs),
       }),
+    chat: (req: ChatRequest) =>
+      request<ChatReply>("/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(req),
+      }),
   };
 }
 
@@ -110,17 +125,34 @@ export interface MockData {
   samples: DemoSample[];
   explore: ExploreData;
   /** Return a prediction for any inputs (e.g. look up the closest sample). */
-  predict: (inputs: Inputs) => Prediction;
+  predict?: (inputs: Inputs) => Prediction;
+  /** Chat services: return a reply for a question (e.g. a recorded answer). */
+  chat?: (req: ChatRequest) => ChatReply;
 }
 
 /** An in-memory client for tests, Storybook-style previews and mock-API dev modes. */
 export function createMockClient(data: MockData, latencyMs = 150): DemoClient {
+  // A mock that throws (e.g. "uploads need the live model") rejects, like a failed request.
   const later = <T>(value: () => T) =>
-    new Promise<T>((resolve) => setTimeout(() => resolve(value()), latencyMs));
+    new Promise<T>((resolve, reject) =>
+      setTimeout(() => {
+        try {
+          resolve(value());
+        } catch (error) {
+          reject(error);
+        }
+      }, latencyMs),
+    );
+  const missing = (name: string) => () => {
+    throw new DemoApiError("server", `This demo doesn't support ${name}.`);
+  };
+  const predict = data.predict ?? missing("predictions");
+  const chat = data.chat ?? missing("chat");
   return {
     schema: () => later(() => data.schema),
     samples: () => later(() => data.samples),
     explore: () => later(() => data.explore),
-    predict: (inputs) => later(() => data.predict(inputs)),
+    predict: (inputs) => later(() => predict(inputs)),
+    chat: (req) => later(() => chat(req)),
   };
 }

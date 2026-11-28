@@ -25,6 +25,7 @@ export function PredictionResult({
           score={prediction.score}
           threshold={prediction.threshold}
           label={prediction.score_label}
+          positiveLabel={prediction.positive_label ?? "yes"}
         />
       ) : (
         <p className="mdk-big">
@@ -47,10 +48,12 @@ function Gauge({
   score,
   threshold,
   label,
+  positiveLabel,
 }: {
   score: number;
   threshold?: number | null;
   label: string;
+  positiveLabel: string;
 }) {
   const pct = Math.max(0, Math.min(1, score)) * 100;
   return (
@@ -78,7 +81,7 @@ function Gauge({
       </div>
       {threshold != null && (
         <p className="mdk-help">
-          Predicted “yes” at or above the {formatValue(threshold, "percent")} threshold.
+          Predicted “{positiveLabel}” at or above the {formatValue(threshold, "percent")} threshold.
         </p>
       )}
     </div>
@@ -86,7 +89,8 @@ function Gauge({
 }
 
 function ExplanationView({ explanation }: { explanation: Explanation }) {
-  if (!explanation.steps.length) return null;
+  // Heatmaps are drawn over the image by ImageDemo.
+  if (explanation.kind === "heatmap" || !explanation.steps.length) return null;
   if (explanation.kind === "path") {
     return (
       <div className="mdk-explanation">
