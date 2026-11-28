@@ -5,6 +5,11 @@ React components that turn a small ML inference API into an interactive live dem
 - **`TabularDemo`**: a prediction form generated from the model's schema. It offers one-click real
   examples and shows the result with the model's reasoning (a decision path or per-feature
   contributions).
+- **`ImageDemo`**: one-click example images or an upload (center-cropped and resized in the
+  browser, so only a small JPEG is sent), with the prediction and an optional heatmap of where the
+  model looked.
+- **`ChatDemo`**: a cited question-answering chat with suggested questions, an always-visible
+  disclaimer, numbered source links and a "sources only" fallback.
 - **`ExplorePanel`**: headline metrics and interactive charts: a line chart with a slider (e.g. a
   pruning curve), a threshold slider with a live confusion matrix, bar charts and comparison tables.
 
@@ -14,7 +19,12 @@ uses `--mdk-*` CSS variables.
 
 Used by:
 
-- [ml-purchase-prediction](https://github.com/srikarbolleddu/ml-purchase-prediction)
+- [ml-purchase-prediction](https://github.com/srikarbolleddu/ml-purchase-prediction),
+  [ml-visa-approval](https://github.com/srikarbolleddu/ml-visa-approval),
+  [ml-repair-prediction](https://github.com/srikarbolleddu/ml-repair-prediction),
+  [ml-sales-forecast](https://github.com/srikarbolleddu/ml-sales-forecast) (`TabularDemo`)
+- [ml-helmet-classifier](https://github.com/srikarbolleddu/ml-helmet-classifier) (`ImageDemo`)
+- [ml-medical-chat](https://github.com/srikarbolleddu/ml-medical-chat) (`ChatDemo`)
 - [srikarbolleddu.com](https://srikarbolleddu.com)
 
 ## Install
@@ -22,7 +32,7 @@ Used by:
 Releases are published as GitHub Release tarballs (no npm registry):
 
 ```bash
-pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.1.3/srikarbolleddu-ml-demo-kit-0.1.3.tgz
+pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.2.0/srikarbolleddu-ml-demo-kit-0.2.0.tgz
 ```
 
 ## Use
@@ -44,7 +54,8 @@ export function Demo() {
 ```
 
 Pass `client` instead of `apiUrl` to use your own data source. `createMockClient({ schema, samples,
-explore, predict })` builds an in-memory client for tests and mock-API dev modes.
+explore, predict?, chat? })` builds an in-memory client for tests and mock-API dev modes; a mock
+function that throws rejects like a failed request.
 
 ### States handled for you
 
@@ -90,6 +101,17 @@ force light mode, or set your own colour variables for each theme.
 | `GET /samples`  | `[{ title, inputs, actual }]`: real held-out examples                                                                                                                                                                |
 | `POST /predict` | `{ task, score, score_label, threshold?, positive?, outcome, unit?, explanation?, model_version }`. `explanation` is `{ kind: "path" \| "contributions", title, value_label, steps[{label, field, value, count?}] }` |
 | `GET /explore`  | `{ contract, headline[{label,value,format,hint?}], charts[] }`. Chart kinds: `line`, `bar`, `threshold`, `table`                                                                                                     |
+
+**Image services** (`task: "image"`): `/schema` adds `image: { size, max_upload_bytes, accept[],
+hint? }`, `/predict` takes `{ image: "data:image/jpeg;base64,..." }`, and the explanation may be
+`{ kind: "heatmap", grid: number[][], legend: { positive, negative } }` (signed values, top row
+first), drawn over the image. `positive_label` names the positive class in the threshold note.
+
+**Chat services** (`task: "chat"`): `/schema` adds `chat: { disclaimer, max_question_chars,
+max_history_messages, placeholder? }`, `/samples` are suggested questions (`inputs.question`), and
+`POST /chat` takes `{ question, history[{role, content}] }` and returns `{ mode: "answer" |
+"sources_only" | "safety", answer, notice?, sources[{n, title, url, snippet, score}],
+model_version }`. Answers cite sources as `[n]`; the kit renders plain text only, never HTML.
 
 All TypeScript types are in [`src/types.ts`](src/types.ts).
 
