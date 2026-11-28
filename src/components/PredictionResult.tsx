@@ -10,12 +10,12 @@ export function PredictionResult({
   actual?: string;
 }) {
   const isClassification = prediction.task === "classification";
-  const tone =
-    prediction.positive === true
-      ? "positive"
-      : prediction.positive === false
-        ? "negative"
-        : "neutral";
+  // Colour by whether the outcome is good news, not by which class it is.
+  const good =
+    prediction.positive == null
+      ? null
+      : prediction.positive !== Boolean(prediction.positive_is_bad);
+  const tone = good === true ? "positive" : good === false ? "negative" : "neutral";
 
   return (
     <div className="mdk-prediction">

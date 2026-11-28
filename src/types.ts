@@ -143,6 +143,11 @@ export interface Prediction {
   positive?: boolean | null;
   /** Name of the positive outcome for the threshold note (default "yes"). */
   positive_label?: string | null;
+  /**
+   * True when the positive class is the bad outcome (e.g. "no hard hat"), so the verdict is
+   * coloured as a warning instead of a success. Default false.
+   */
+  positive_is_bad?: boolean | null;
   outcome: string;
   unit?: string | null;
   explanation?: Explanation | null;
