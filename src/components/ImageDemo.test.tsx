@@ -27,7 +27,7 @@ const samples: DemoSample[] = [
   { title: "Worker without a hard hat", inputs: { image: `${PIXEL}#2` }, actual: "No helmet" },
 ];
 
-function prediction(score: number): Prediction {
+function prediction(score: number, extra: Partial<Prediction> = {}): Prediction {
   const positive = score >= 0.3;
   return {
     task: "classification",
@@ -49,15 +49,16 @@ function prediction(score: number): Prediction {
       legend: { positive: "no hard hat", negative: "hard hat" },
     },
     model_version: "test",
+    ...extra,
   };
 }
 
-function client() {
+function client(extra: Partial<Prediction> = {}) {
   return createMockClient({
     schema,
     samples,
     explore: { contract: "ml-demo-kit/v1", headline: [], charts: [] },
-    predict: (inputs: Inputs) => prediction(inputs.image === `${PIXEL}#2` ? 0.9 : 0.05),
+    predict: (inputs: Inputs) => prediction(inputs.image === `${PIXEL}#2` ? 0.9 : 0.05, extra),
   });
 }
 
@@ -69,6 +70,12 @@ describe("ImageDemo", () => {
     expect(screen.getByText("Real outcome for this example:")).toBeVisible();
     expect(screen.getByTestId("heatmap").children).toHaveLength(4);
     expect(screen.getByText(/Predicted “no hard hat” at or above/)).toBeVisible();
+  });
+
+  it("colours the verdict by whether it is good news", async () => {
+    render(<ImageDemo client={client({ positive_is_bad: true })} />);
+
+    expect(await screen.findByText("Hard hat")).toHaveClass("mdk-outcome--positive");
   });
 
   it("switches examples in one click", async () => {

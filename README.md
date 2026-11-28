@@ -32,7 +32,7 @@ Used by:
 Releases are published as GitHub Release tarballs (no npm registry):
 
 ```bash
-pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.2.0/srikarbolleddu-ml-demo-kit-0.2.0.tgz
+pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.2.1/srikarbolleddu-ml-demo-kit-0.2.1.tgz
 ```
 
 ## Use
@@ -105,7 +105,8 @@ force light mode, or set your own colour variables for each theme.
 **Image services** (`task: "image"`): `/schema` adds `image: { size, max_upload_bytes, accept[],
 hint? }`, `/predict` takes `{ image: "data:image/jpeg;base64,..." }`, and the explanation may be
 `{ kind: "heatmap", grid: number[][], legend: { positive, negative } }` (signed values, top row
-first), drawn over the image. `positive_label` names the positive class in the threshold note.
+first), drawn over the image. `positive_label` names the positive class in the threshold note, and `positive_is_bad: true` colours
+a positive verdict as a warning.
 
 **Chat services** (`task: "chat"`): `/schema` adds `chat: { disclaimer, max_question_chars,
 max_history_messages, placeholder? }`, `/samples` are suggested questions (`inputs.question`), and
