@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { safeHttpUrl } from "../format";
 import { useLoad } from "../hooks";
 import type { ChatReply, ChatTurn, DemoClient, DemoSample, DemoSchema } from "../types";
 import { ErrorNotice, Loading } from "./Status";
@@ -197,15 +198,24 @@ function AssistantReply({ reply, messageId }: { reply: ChatReply; messageId: num
             {reply.mode === "answer" ? "Sources" : "Most relevant MedlinePlus passages"}
           </p>
           <ol className="mdk-sources__list">
-            {reply.sources.map((s) => (
-              <li key={s.n} id={sourceId(s.n)} className="mdk-source">
-                <a href={s.url} target="_blank" rel="noopener noreferrer">
-                  [{s.n}] {s.title}
-                  <span className="mdk-visually-hidden"> (opens in a new tab)</span>
-                </a>
-                <span className="mdk-help">{s.snippet}</span>
-              </li>
-            ))}
+            {reply.sources.map((s) => {
+              const href = safeHttpUrl(s.url);
+              return (
+                <li key={s.n} id={sourceId(s.n)} className="mdk-source">
+                  {href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      [{s.n}] {s.title}
+                      <span className="mdk-visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    <span>
+                      [{s.n}] {s.title}
+                    </span>
+                  )}
+                  <span className="mdk-help">{s.snippet}</span>
+                </li>
+              );
+            })}
           </ol>
         </div>
       )}
