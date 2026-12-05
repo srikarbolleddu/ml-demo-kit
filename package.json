@@ -1,7 +1,7 @@
 {
   "name": "@srikarbolleddu/ml-demo-kit",
-  "version": "0.2.2",
-  "description": "React components for live ML model demos: schema-driven prediction forms, image classification, cited chat and interactive explore charts.",
+  "version": "0.3.0",
+  "description": "React components for live ML model demos: schema-driven prediction forms, image classification, cited chat, a RAG evaluation lab and interactive explore charts.",
   "type": "module",
   "main": "./dist/ml-demo-kit.js",
   "types": "./dist/index.d.ts",

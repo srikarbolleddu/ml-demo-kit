@@ -834,3 +834,131 @@
   resize: vertical;
   min-height: 2.75rem;
 }
+
+/* --- RagLabDemo ------------------------------------------------------------------------------ */
+.mdk-rag {
+  gap: calc(var(--mdk-gap) * 1.25);
+}
+.mdk-doc-options {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+.mdk-doc-option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  border: 1px solid var(--mdk-border);
+  border-radius: var(--mdk-radius);
+  background: var(--mdk-surface);
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+}
+.mdk-doc-option:has(input:checked) {
+  border-color: var(--mdk-accent);
+  box-shadow: inset 0 0 0 1px var(--mdk-accent);
+}
+.mdk-doc-option input {
+  margin-top: 0.2rem;
+  accent-color: var(--mdk-accent);
+}
+.mdk-doc-option > span {
+  display: grid;
+  gap: 0.1rem;
+}
+.mdk-doc-option__title {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.mdk-upload {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  justify-items: start;
+}
+.mdk-upload input[type="file"] {
+  font: inherit;
+  font-size: 0.8125rem;
+  max-width: 100%;
+}
+.mdk-rag .mdk-check {
+  font-size: 0.8125rem;
+  margin-top: 0.6rem;
+}
+.mdk-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--mdk-border);
+}
+.mdk-tab {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 560;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--mdk-muted);
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+}
+.mdk-tab--active {
+  color: var(--mdk-text);
+  border-bottom-color: var(--mdk-accent);
+}
+.mdk-rag-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+.mdk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.mdk-rag-panel > .mdk-actions {
+  justify-content: flex-start;
+}
+.mdk-progress {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+.mdk-progress progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--mdk-accent);
+}
+.mdk-metrics .mdk-stat dd.mdk-help {
+  font-size: 0.72rem;
+}
+.mdk-passage {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.mdk-trace ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  font-size: 0.8125rem;
+  display: grid;
+  gap: 0.15rem;
+}
+.mdk-mono {
+  font-family: var(--mdk-mono);
+  font-size: 0.78rem;
+  color: var(--mdk-muted);
+}
+.mdk-rag .mdk-table td details summary {
+  cursor: pointer;
+}
+.mdk-rag .mdk-table td details[open] {
+  min-width: min(32rem, 70vw);
+}
+.mdk-rag-compare,
+.mdk-rag-benchmark {
+  display: grid;
+  gap: 0.6rem;
+}
+.mdk-rag-benchmark > summary {
+  cursor: pointer;
+}
