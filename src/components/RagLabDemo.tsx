@@ -807,12 +807,17 @@ function Sources({ row, anchors }: { row: RagRow; anchors?: boolean }) {
             [{s.n}] page {s.page} · score {num(s.score, 3)}
           </span>
           <span className="mdk-help mdk-passage">
-            {s.text.length > 600 ? `${s.text.slice(0, 600)}…` : s.text}
+            {readable(s.text.length > 600 ? `${s.text.slice(0, 600)}…` : s.text)}
           </span>
         </li>
       ))}
     </ol>
   );
+}
+
+/** Join lines wrapped by the source file; keep paragraph breaks. */
+function readable(text: string): string {
+  return text.replace(/([^\n])\n(?!\n)/g, "$1 ");
 }
 
 function TraceList({ row }: { row: RagRow }) {
