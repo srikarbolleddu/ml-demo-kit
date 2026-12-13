@@ -224,7 +224,13 @@ function AssistantReply({ reply, messageId }: { reply: ChatReply; messageId: num
 }
 
 /** Paragraphs, "- " bullet lists and [n] citation links. Plain text only: never HTML. */
-function FormattedAnswer({ text, sourceId }: { text: string; sourceId: (n: number) => string }) {
+export function FormattedAnswer({
+  text,
+  sourceId,
+}: {
+  text: string;
+  sourceId: (n: number) => string;
+}) {
   const blocks = text.replace(/\*\*/g, "").split(/\n{2,}/);
   return (
     <div className="mdk-answer">

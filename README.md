@@ -10,6 +10,10 @@ React components that turn a small ML inference API into an interactive live dem
   model looked.
 - **`ChatDemo`**: a cited question-answering chat with suggested questions, an always-visible
   disclaimer, numbered source links and a "sources only" fallback.
+- **`RagLabDemo`**: a RAG evaluation lab. Pick a sample or upload a document, choose the RAG type,
+  vector database, chunking, embedder and top-k, then run a question-by-question evaluation (hit
+  rate, MRR, context precision/recall, LLM-judged faithfulness) or ask your own question and see
+  the answer, sources and pipeline trace. Runs collect into a side-by-side comparison.
 - **`ExplorePanel`**: headline metrics and interactive charts: a line chart with a slider (e.g. a
   pruning curve), a threshold slider with a live confusion matrix, bar charts and comparison tables.
 
@@ -25,6 +29,7 @@ Used by:
   [ml-sales-forecast](https://github.com/srikarbolleddu/ml-sales-forecast) (`TabularDemo`)
 - [ml-helmet-classifier](https://github.com/srikarbolleddu/ml-helmet-classifier) (`ImageDemo`)
 - [ml-medical-chat](https://github.com/srikarbolleddu/ml-medical-chat) (`ChatDemo`)
+- [ml-end-to-end-rag](https://github.com/srikarbolleddu/ml-end-to-end-rag) (`RagLabDemo`)
 - [srikarbolleddu.com](https://srikarbolleddu.com)
 
 ## Install
@@ -32,7 +37,7 @@ Used by:
 Releases are published as GitHub Release tarballs (no npm registry):
 
 ```bash
-pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.2.1/srikarbolleddu-ml-demo-kit-0.2.1.tgz
+pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.3.0/srikarbolleddu-ml-demo-kit-0.3.0.tgz
 ```
 
 ## Use
@@ -113,6 +118,14 @@ max_history_messages, placeholder? }`, `/samples` are suggested questions (`inpu
 `POST /chat` takes `{ question, history[{role, content}] }` and returns `{ mode: "answer" |
 "sources_only" | "safety", answer, notice?, sources[{n, title, url, snippet, score}],
 model_version }`. Answers cite sources as `[n]`; the kit renders plain text only, never HTML.
+
+**RAG lab services** (`RagLabDemo`) use their own multi-call API, because an evaluation is a
+sequence of requests the browser drives one question at a time (so no request outlives an API
+gateway timeout, and the UI shows progress): `GET /schema`, `GET /samples`, `POST /documents`
+(multipart upload), `POST /documents/{id}/testset`, `POST /documents/{id}/evaluate` (`{config,
+question_index, generate}`), `POST /documents/{id}/ask` (`{config, question}`) and `DELETE
+/documents/{id}`. `createRagHttpClient(apiUrl)` speaks it; `createRagReplayClient(fixture)`
+replays recorded responses for previews and mock modes. Types: [`src/rag/types.ts`](src/rag/types.ts).
 
 All TypeScript types are in [`src/types.ts`](src/types.ts).
 
