@@ -45,9 +45,18 @@ function describeValidation(detail: unknown): string {
   return typeof detail === "string" ? detail : "Some inputs are invalid.";
 }
 
+/** Throttled (429), or a likely cold start: our timeout, or a 503/504 from the gateway. */
+function isRetryable(error: DemoApiError): boolean {
+  return (
+    error.kind === "rate_limited" ||
+    error.kind === "timeout" ||
+    (error.kind === "server" && (error.status === 503 || error.status === 504))
+  );
+}
+
 export type Requester = <T>(path: string, init?: RequestInit) => Promise<T>;
 
-/** The shared request logic: timeout, one retry for a throttled read, and plain-language errors.
+/** The shared request logic: timeout, one retry for a throttled or cold-start read, and plain-language errors.
  * Used by every client in the kit. */
 export function createRequester(apiUrl: string, options: HttpClientOptions = {}): Requester {
   const base = apiUrl.replace(/\/+$/, "");
@@ -59,9 +68,11 @@ export function createRequester(apiUrl: string, options: HttpClientOptions = {})
     try {
       return await attempt<T>(path, init);
     } catch (error) {
-      // A throttled read is safe to repeat; predictions are never retried automatically.
+      // A read is safe to repeat once: when throttled, or when the first request after idle hit a
+      // cold start (a 503/504 from the gateway, or our own timeout). Predictions are never
+      // retried automatically.
       const isRead = !init?.method || init.method === "GET";
-      if (isRead && error instanceof DemoApiError && error.kind === "rate_limited") {
+      if (isRead && error instanceof DemoApiError && isRetryable(error)) {
         await sleep(retryDelayMs);
         return attempt<T>(path, init);
       }
