@@ -53,6 +53,30 @@ describe("createHttpClient", () => {
     expect(predictFetch).toHaveBeenCalledTimes(1);
   });
 
+  it.each([503, 504])("retries a read once after a cold-start HTTP %i", async (status) => {
+    const fetch = vi
+      .fn()
+      .mockImplementationOnce(async () => json(status, {}))
+      .mockImplementation(async () => json(200, { ok: true }));
+    const client = createHttpClient("https://api.test", { fetch, retryDelayMs: 1 });
+    await expect(client.schema()).resolves.toEqual({ ok: true });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after one retry, and never retries a prediction on a 503", async () => {
+    const fetch = vi.fn(async () => json(503, {}));
+    const client = createHttpClient("https://api.test", { fetch, retryDelayMs: 1 });
+    const error = await client.schema().catch((e: unknown) => e);
+    expect((error as DemoApiError).status).toBe(503);
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    const predictFetch = vi.fn(async () => json(503, {}));
+    await createHttpClient("https://api.test", { fetch: predictFetch, retryDelayMs: 1 })
+      .predict({})
+      .catch(() => undefined);
+    expect(predictFetch).toHaveBeenCalledTimes(1);
+  });
+
   it("turns FastAPI validation details into a readable message", async () => {
     const detail = [{ loc: ["body", "age"], msg: "Input should be less than or equal to 98" }];
     const fetch = vi.fn().mockResolvedValue(json(422, { detail }));

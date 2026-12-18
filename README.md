@@ -37,7 +37,7 @@ Used by:
 Releases are published as GitHub Release tarballs (no npm registry):
 
 ```bash
-pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.3.0/srikarbolleddu-ml-demo-kit-0.3.0.tgz
+pnpm add https://github.com/srikarbolleddu/ml-demo-kit/releases/download/v0.3.1/srikarbolleddu-ml-demo-kit-0.3.1.tgz
 ```
 
 ## Use
