@@ -128,4 +128,24 @@ describe("ChatDemo", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("The demo is busy.");
   });
+
+  it("renders a source with an unsafe URL as plain text, not a link", async () => {
+    const user = userEvent.setup();
+    const evil = { ...source, url: "javascript:alert(1)" };
+    render(
+      <ChatDemo
+        client={client(() => ({
+          mode: "answer",
+          answer: "Yes [1].",
+          sources: [evil],
+          model_version: "t",
+        }))}
+      />,
+    );
+
+    await user.type(await screen.findByRole("textbox"), "hi{Enter}");
+
+    expect(await screen.findByText("[1] A1C")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /\[1\] A1C/ })).toBeNull();
+  });
 });

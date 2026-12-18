@@ -45,8 +45,11 @@ function describeValidation(detail: unknown): string {
   return typeof detail === "string" ? detail : "Some inputs are invalid.";
 }
 
-/** Client for a service implementing the ml-demo-kit/v1 contract at `apiUrl` (e.g. .../api/v1). */
-export function createHttpClient(apiUrl: string, options: HttpClientOptions = {}): DemoClient {
+export type Requester = <T>(path: string, init?: RequestInit) => Promise<T>;
+
+/** The shared request logic: timeout, one retry for a throttled read, and plain-language errors.
+ * Used by every client in the kit. */
+export function createRequester(apiUrl: string, options: HttpClientOptions = {}): Requester {
   const base = apiUrl.replace(/\/+$/, "");
   const timeoutMs = options.timeoutMs ?? 20_000;
   const retryDelayMs = options.retryDelayMs ?? 800;
@@ -81,18 +84,28 @@ export function createHttpClient(apiUrl: string, options: HttpClientOptions = {}
       clearTimeout(timer);
     }
 
+    if (response.status === 204) return undefined as T;
     if (response.ok) return (await response.json()) as T;
 
     const body = (await response.json().catch(() => ({}))) as { detail?: unknown };
     if (response.status === 429) {
       throw new DemoApiError(
         "rate_limited",
-        "The demo is busy. Please wait a minute and try again.",
+        typeof body.detail === "string" && body.detail !== "Too many requests, please slow down."
+          ? body.detail
+          : "The demo is busy. Please wait a minute and try again.",
         429,
       );
     }
     if (response.status === 422 || response.status === 413) {
       throw new DemoApiError("invalid_input", describeValidation(body.detail), response.status);
+    }
+    // Services may explain 4xx/503 conditions in plain words (e.g. "uploads are deleted after an
+    // hour"); show those, but never echo a 500's body.
+    if (response.status < 500 || response.status === 503) {
+      if (typeof body.detail === "string" && body.detail.length < 300) {
+        throw new DemoApiError("server", body.detail, response.status);
+      }
     }
     throw new DemoApiError(
       "server",
@@ -100,6 +113,13 @@ export function createHttpClient(apiUrl: string, options: HttpClientOptions = {}
       response.status,
     );
   }
+
+  return request;
+}
+
+/** Client for a service implementing the ml-demo-kit/v1 contract at `apiUrl` (e.g. .../api/v1). */
+export function createHttpClient(apiUrl: string, options: HttpClientOptions = {}): DemoClient {
+  const request = createRequester(apiUrl, options);
 
   return {
     schema: () => request<DemoSchema>("/schema"),

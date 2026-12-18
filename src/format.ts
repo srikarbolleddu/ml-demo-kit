@@ -24,3 +24,18 @@ export function formatValue(
   }
   return unit ? `${text} ${unit}` : text;
 }
+
+/**
+ * Return `url` only if it is an absolute http(s) URL, else `undefined`. Source links come from the
+ * demo API and go straight into `href`, so a compromised or buggy backend must not be able to
+ * inject `javascript:` or `data:` links.
+ */
+export function safeHttpUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? url.trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
